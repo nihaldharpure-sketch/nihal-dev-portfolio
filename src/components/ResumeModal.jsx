@@ -22,9 +22,9 @@ export default function ResumeModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-midnight-950/85 backdrop-blur-xl animate-fadeIn">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto bg-midnight-950/85 backdrop-blur-xl animate-fadeIn">
       <div 
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto glass-panel rounded-2xl border border-cyan-500/30 shadow-2xl p-6 sm:p-8 space-y-6 text-slate-100"
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto glass-panel rounded-2xl border border-cyan-500/30 shadow-2xl p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-6 text-slate-100"
         role="dialog"
         aria-modal="true"
         aria-labelledby="resume-title"
