@@ -35,7 +35,7 @@ export default function Navbar({ isDark, toggleTheme, openResumeModal }) {
     { name: 'Home', href: '#home' },
     { name: 'About', href: '#about' },
     { name: 'Projects', href: '#projects' },
-    { name: 'Ecosystem', href: '#tech-ecosystem' },
+    { name: 'Technical Skills', href: '#tech-ecosystem' },
 
     { name: 'Timeline', href: '#timeline' },
     { name: 'Contact', href: '#contact' },

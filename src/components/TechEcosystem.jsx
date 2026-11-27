@@ -87,11 +87,11 @@ export default function TechEcosystem() {
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel border border-cyber-cyan/30 text-xs font-mono text-cyan-300">
             <Activity className="w-3.5 h-3.5 text-cyber-cyan animate-pulse" />
-            <span>// ARCHITECTURAL CAPABILITY • TECH CONSTELLATION</span>
+            <span>// ARCHITECTURAL CAPABILITY • TECHNICAL SKILLS</span>
           </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-            Animated <span className="gradient-text-cyan-violet">Technology Ecosystem</span>
+            Technical <span className="gradient-text-cyan-violet">Skills</span>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
