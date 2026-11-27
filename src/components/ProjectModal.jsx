@@ -39,10 +39,10 @@ export default function ProjectModal({ project, onClose }) {
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-950/60 border border-cyber-cyan/40 text-[11px] sm:text-xs font-mono text-cyan-300">
               <span>{project.badge || project.category}</span>
             </div>
-            <h3 id="modal-title" className="text-lg sm:text-2xl font-extrabold text-white leading-snug">
+            <h3 id="modal-title" className="text-base sm:text-xl md:text-2xl font-extrabold text-white leading-snug break-words hyphens-auto">
               {project.title}
             </h3>
-            <p className="text-xs sm:text-sm text-cyan-300/90 font-medium">
+            <p className="text-xs sm:text-sm text-cyan-300/90 font-medium break-words">
               {project.tagline}
             </p>
           </div>
@@ -72,7 +72,7 @@ export default function ProjectModal({ project, onClose }) {
           <div className="md:col-span-5 space-y-3 sm:space-y-4">
             <div className="space-y-1">
               <span className="text-[11px] sm:text-xs font-mono text-slate-400 uppercase tracking-wider">Overview</span>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed break-words">
                 {project.summary}
               </p>
             </div>
@@ -125,7 +125,7 @@ export default function ProjectModal({ project, onClose }) {
               <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>System &amp; Architectural Design</span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-mono">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans sm:font-mono break-words">
               {project.architecture}
             </p>
           </div>

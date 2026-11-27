@@ -2,15 +2,19 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import ParticleNetwork from './components/ParticleNetwork';
 import Hero from './components/Hero';
+import DeveloperIntro from './components/DeveloperIntro';
 import About from './components/About';
 import Projects from './components/Projects';
+import TechEcosystem from './components/TechEcosystem';
 import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Timeline from './components/Timeline';
+import DeveloperTerminal from './components/DeveloperTerminal';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ResumeModal from './components/ResumeModal';
 import RecruiterAI from './components/RecruiterAI';
+import CyberAudioPlayer from './components/CyberAudioPlayer';
 
 export default function App() {
   const [isDark, setIsDark] = useState(() => {
@@ -51,11 +55,14 @@ export default function App() {
       {/* Main Content Sections */}
       <main className="relative z-10">
         <Hero openResumeModal={() => setIsResumeModalOpen(true)} />
+        <DeveloperIntro openResumeModal={() => setIsResumeModalOpen(true)} />
         <About openResumeModal={() => setIsResumeModalOpen(true)} />
         <Projects />
+        <TechEcosystem />
         <Skills />
         <Experience />
         <Timeline />
+        <DeveloperTerminal openResumeModal={() => setIsResumeModalOpen(true)} />
         <Contact openResumeModal={() => setIsResumeModalOpen(true)} />
       </main>
 
@@ -67,6 +74,9 @@ export default function App() {
         isOpen={isResumeModalOpen}
         onClose={() => setIsResumeModalOpen(false)}
       />
+
+      {/* Floating Ambient Music & Audio Synthesizer */}
+      <CyberAudioPlayer />
 
       {/* Floating AI Recruiter Assistant */}
       <RecruiterAI openResumeModal={() => setIsResumeModalOpen(true)} />
