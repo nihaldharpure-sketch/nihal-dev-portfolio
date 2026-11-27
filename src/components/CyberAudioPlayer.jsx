@@ -12,271 +12,235 @@ import {
   Minimize2, 
   Radio, 
   Sparkles,
-  Waves
+  Repeat,
+  Shuffle,
+  Disc3,
+  Heart
 } from 'lucide-react';
 
-const TRACKS = [
+const BOLLYWOOD_PLAYLIST = [
   {
-    id: 'cyber-drift',
-    name: 'Midnight Cyber Drift',
-    genre: 'Synthwave Ambient',
-    mood: 'Chill & Atmospheric',
-    tempo: 'Slow Ambient',
-    bpm: '75 BPM',
-    color: 'from-cyan-400 to-blue-500',
-    notes: [130.81, 164.81, 196.00, 246.94, 293.66, 392.00] // C3, E3, G3, B3, D4, G4
+    id: 'channa-mereya',
+    title: 'Channa Mereya',
+    artist: 'Arijit Singh • Pritam',
+    movie: 'Ae Dil Hai Mushkil',
+    duration: '04:49',
+    category: 'Bollywood Romantic',
+    cover: '🎵',
+    url: 'https://archive.org/download/best-of-2016-bollywood-songs/Ae%20Dil%20Hai%20Mushkil%20%282016%29%20-%2003%20-%20Channa%20Mereya.mp3'
   },
   {
-    id: 'deep-focus',
-    name: 'Deep Focus 432Hz Engine',
-    genre: 'Binaural Drone',
-    mood: 'Coding Flow State',
-    tempo: 'Subtle Harmonic',
-    bpm: 'Focus',
-    color: 'from-violet-400 to-indigo-500',
-    notes: [108.00, 216.00, 324.00, 432.00, 648.00] // 432Hz harmonics
+    id: 'soch-na-sake',
+    title: 'Soch Na Sake',
+    artist: 'Arijit Singh & Tulsi Kumar',
+    movie: 'Airlift',
+    duration: '04:43',
+    category: 'Bollywood Soul',
+    cover: '💫',
+    url: 'https://archive.org/download/best-of-2016-bollywood-songs/Airlift%20%282016%29%20-%2001%20-%20Soch%20Na%20Sake.mp3'
   },
   {
-    id: 'lofi-rain',
-    name: 'Lo-Fi Terminal Rain',
-    genre: 'Lo-Fi Chill & Vinyl',
-    mood: 'Warm Analog Code',
-    tempo: 'Gentle Pentatonic',
-    bpm: '68 BPM',
-    color: 'from-emerald-400 to-cyan-500',
-    notes: [146.83, 174.61, 220.00, 261.63, 329.63] // D minor pentatonic
+    id: 'tere-bin',
+    title: 'Tere Bin',
+    artist: 'Sonu Nigam & Shreya Ghoshal',
+    movie: 'Wazir',
+    duration: '04:06',
+    category: 'Bollywood Melody',
+    cover: '✨',
+    url: 'https://archive.org/download/best-of-2016-bollywood-songs/Wazir%20%282016%29%20-%2001%20-%20Tere%20Bin.mp3'
+  },
+  {
+    id: 'bulleya',
+    title: 'Bulleya',
+    artist: 'Amit Mishra & Shilpa Rao',
+    movie: 'Ae Dil Hai Mushkil',
+    duration: '05:48',
+    category: 'Sufi Rock',
+    cover: '🎸',
+    url: 'https://archive.org/download/best-of-2016-bollywood-songs/Ae%20Dil%20Hai%20Mushkil%20%282016%29%20-%2002%20-%20Bulleya.mp3'
+  },
+  {
+    id: 'toota-jo-kabhi-tara',
+    title: 'Toota Jo Kabhi Tara',
+    artist: 'Atif Aslam & Sumedha Karmahe',
+    movie: 'A Flying Jatt',
+    duration: '05:06',
+    category: 'Bollywood Acoustic',
+    cover: '🌙',
+    url: 'https://archive.org/download/best-of-2016-bollywood-songs/A%20Flying%20Jatt%20%282016%29%20-%2002%20-%20Toota%20Jo%20Kabhi%20Tara.mp3'
   }
 ];
 
 export default function CyberAudioPlayer() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [trackIndex, setTrackIndex] = useState(0);
-  const [volume, setVolume] = useState(0.5);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [visualizerHeights, setVisualizerHeights] = useState([20, 45, 70, 30, 85, 40, 60, 25]);
+  const [isRepeat, setIsRepeat] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [visualizerHeights, setVisualizerHeights] = useState([20, 50, 80, 40, 90, 60, 45, 30]);
 
-  const audioCtxRef = useRef(null);
-  const masterGainRef = useRef(null);
-  const activeNodesRef = useRef([]);
-  const timerRef = useRef(null);
+  const audioRef = useRef(null);
   const animationFrameRef = useRef(null);
 
-  const currentTrack = TRACKS[trackIndex];
+  const currentTrack = BOLLYWOOD_PLAYLIST[trackIndex];
 
-  // Initialize Audio Context on demand (handles browser autoplay policies)
-  const initAudio = () => {
-    if (!audioCtxRef.current) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      const ctx = new AudioCtx();
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(isMuted ? 0 : volume * 0.25, ctx.currentTime);
-      master.connect(ctx.destination);
-      audioCtxRef.current = ctx;
-      masterGainRef.current = master;
-    } else if (audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume();
-    }
-    return audioCtxRef.current;
-  };
+  // Initialize Audio Element
+  useEffect(() => {
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audioRef.current = audio;
 
-  // Stop currently synthesized sounds
-  const stopSynthesizer = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    activeNodesRef.current.forEach((node) => {
-      try {
-        if (node.stop) node.stop();
-        if (node.disconnect) node.disconnect();
-      } catch (err) {
-        // already stopped
+    audio.src = currentTrack.url;
+    audio.volume = isMuted ? 0 : volume;
+
+    const handleLoadedMetadata = () => {
+      setDuration(audio.duration || 0);
+      setIsLoading(false);
+    };
+
+    const handleTimeUpdate = () => {
+      setCurrentTime(audio.currentTime || 0);
+    };
+
+    const handleWaiting = () => {
+      setIsLoading(true);
+    };
+
+    const handlePlaying = () => {
+      setIsLoading(false);
+      setIsPlaying(true);
+    };
+
+    const handleEnded = () => {
+      if (isRepeat) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } else {
+        nextTrack();
       }
-    });
-    activeNodesRef.current = [];
-  };
+    };
 
-  // Play procedural soundscape for current track
-  const startSynthesizer = (track) => {
-    const ctx = initAudio();
-    if (!ctx) return;
+    const handleError = () => {
+      setIsLoading(false);
+      setIsPlaying(false);
+    };
 
-    stopSynthesizer();
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('waiting', handleWaiting);
+    audio.addEventListener('playing', handlePlaying);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('error', handleError);
 
-    const master = masterGainRef.current;
-    const now = ctx.currentTime;
+    return () => {
+      audio.pause();
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('waiting', handleWaiting);
+      audio.removeEventListener('playing', handlePlaying);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('error', handleError);
+    };
+  }, []);
 
-    // Filter Node for smooth, non-fatiguing warm analog tone
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(track.id === 'deep-focus' ? 650 : 850, now);
-    filter.Q.setValueAtTime(2.5, now);
-    filter.connect(master);
+  // Update track src on index change
+  useEffect(() => {
+    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    setIsLoading(true);
+    audio.src = currentTrack.url;
+    audio.load();
 
-    // Warm Sub-Bass drone oscillator
-    const subOsc = ctx.createOscillator();
-    subOsc.type = 'sine';
-    subOsc.frequency.setValueAtTime(track.notes[0] / 2, now);
-    const subGain = ctx.createGain();
-    subGain.gain.setValueAtTime(0.35, now);
-    subOsc.connect(subGain);
-    subGain.connect(filter);
-    subOsc.start(now);
-    activeNodesRef.current.push(subOsc, subGain);
-
-    // Harmonic ambient drone 1
-    const pad1 = ctx.createOscillator();
-    pad1.type = 'triangle';
-    pad1.frequency.setValueAtTime(track.notes[1], now);
-    const pad1Gain = ctx.createGain();
-    pad1Gain.gain.setValueAtTime(0.2, now);
-    pad1.connect(pad1Gain);
-    pad1Gain.connect(filter);
-    pad1.start(now);
-    activeNodesRef.current.push(pad1, pad1Gain);
-
-    // Binaural detuned pulse for focus
-    const pad2 = ctx.createOscillator();
-    pad2.type = 'sine';
-    // Gentle 1.5Hz detuning for binaural warmth
-    pad2.frequency.setValueAtTime(track.notes[2] + 1.5, now);
-    const pad2Gain = ctx.createGain();
-    pad2Gain.gain.setValueAtTime(0.18, now);
-    pad2.connect(pad2Gain);
-    pad2Gain.connect(filter);
-    pad2.start(now);
-    activeNodesRef.current.push(pad2, pad2Gain);
-
-    // If lo-fi rain, generate soft pink noise texture
-    if (track.id === 'lofi-rain') {
-      const bufferSize = ctx.sampleRate * 2;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const output = noiseBuffer.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + white * 0.0555179;
-        b1 = 0.99332 * b1 + white * 0.0750759;
-        b2 = 0.96900 * b2 + white * 0.1538520;
-        output[i] = (b0 + b1 + b2) * 0.04;
-      }
-      const whiteNoise = ctx.createBufferSource();
-      whiteNoise.buffer = noiseBuffer;
-      whiteNoise.loop = true;
-      const noiseFilter = ctx.createBiquadFilter();
-      noiseFilter.type = 'bandpass';
-      noiseFilter.frequency.setValueAtTime(1000, now);
-      noiseFilter.Q.setValueAtTime(1.0, now);
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.08, now);
-      whiteNoise.connect(noiseFilter);
-      noiseFilter.connect(noiseGain);
-      noiseGain.connect(master);
-      whiteNoise.start(now);
-      activeNodesRef.current.push(whiteNoise, noiseGain);
-    }
-
-    // Melodic generative pentatonic chimes scheduled on intervals
-    let noteIdx = 0;
-    timerRef.current = setInterval(() => {
-      if (!audioCtxRef.current || audioCtxRef.current.state !== 'running') return;
-      try {
-        const chimeCtx = audioCtxRef.current;
-        const chimeNow = chimeCtx.currentTime;
-        const chimeOsc = chimeCtx.createOscillator();
-        const chimeGain = chimeCtx.createGain();
-
-        // Pick soothing chord note
-        const note = track.notes[(noteIdx % (track.notes.length - 2)) + 2];
-        noteIdx++;
-
-        chimeOsc.type = 'sine';
-        chimeOsc.frequency.setValueAtTime(note, chimeNow);
-
-        // Soft bell-like envelope
-        chimeGain.gain.setValueAtTime(0.0001, chimeNow);
-        chimeGain.gain.exponentialRampToValueAtTime(0.12, chimeNow + 0.15);
-        chimeGain.gain.exponentialRampToValueAtTime(0.0001, chimeNow + 2.5);
-
-        chimeOsc.connect(chimeGain);
-        chimeGain.connect(filter);
-
-        chimeOsc.start(chimeNow);
-        chimeOsc.stop(chimeNow + 2.6);
-      } catch (e) {
-        // context closed
-      }
-    }, 2800);
-  };
-
-  // Toggle playback
-  const togglePlay = () => {
     if (isPlaying) {
-      stopSynthesizer();
+      audio.play().catch(() => {
+        setIsPlaying(false);
+        setIsLoading(false);
+      });
+    }
+  }, [trackIndex]);
+
+  // Volume change effect
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = isMuted ? 0 : volume;
+    }
+  }, [volume, isMuted]);
+
+  // Play / Pause toggle
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      initAudio();
-      startSynthesizer(currentTrack);
-      setIsPlaying(true);
+      setIsLoading(true);
+      audioRef.current.play()
+        .then(() => {
+          setIsPlaying(true);
+          setIsLoading(false);
+        })
+        .catch(() => {
+          setIsPlaying(false);
+          setIsLoading(false);
+        });
     }
   };
 
-  // Track change handlers
+  // Next / Prev handlers
   const nextTrack = () => {
-    const nextIdx = (trackIndex + 1) % TRACKS.length;
-    setTrackIndex(nextIdx);
-    if (isPlaying) {
-      startSynthesizer(TRACKS[nextIdx]);
-    }
+    setTrackIndex((prev) => (prev + 1) % BOLLYWOOD_PLAYLIST.length);
   };
 
   const prevTrack = () => {
-    const prevIdx = (trackIndex - 1 + TRACKS.length) % TRACKS.length;
-    setTrackIndex(prevIdx);
-    if (isPlaying) {
-      startSynthesizer(TRACKS[prevIdx]);
+    if (audioRef.current && audioRef.current.currentTime > 3) {
+      audioRef.current.currentTime = 0;
+    } else {
+      setTrackIndex((prev) => (prev - 1 + BOLLYWOOD_PLAYLIST.length) % BOLLYWOOD_PLAYLIST.length);
     }
   };
 
-  // Volume change
+  // Seek bar
+  const handleSeek = (e) => {
+    const seekTime = parseFloat(e.target.value);
+    setCurrentTime(seekTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = seekTime;
+    }
+  };
+
+  // Format seconds to mm:ss
+  const formatTime = (seconds) => {
+    if (isNaN(seconds)) return '00:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  // Volume change slider
   const handleVolumeChange = (e) => {
     const val = parseFloat(e.target.value);
     setVolume(val);
-    if (masterGainRef.current && audioCtxRef.current) {
-      const now = audioCtxRef.current.currentTime;
-      masterGainRef.current.gain.setValueAtTime(isMuted ? 0 : val * 0.25, now);
-    }
-    if (isMuted && val > 0) {
-      setIsMuted(false);
-    }
+    if (isMuted && val > 0) setIsMuted(false);
   };
 
-  // Mute toggle
-  const toggleMute = () => {
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    if (masterGainRef.current && audioCtxRef.current) {
-      const now = audioCtxRef.current.currentTime;
-      masterGainRef.current.gain.setValueAtTime(nextMuted ? 0 : volume * 0.25, now);
-    }
-  };
-
-  // Visualizer animated equalizer effect
+  // Equalizer visualizer animation
   useEffect(() => {
     let frameId;
     const animateVisualizer = () => {
       if (isPlaying) {
         setVisualizerHeights((prev) =>
-          prev.map(() => Math.floor(Math.random() * 75) + 15)
+          prev.map(() => Math.floor(Math.random() * 80) + 15)
         );
       } else {
         setVisualizerHeights([15, 20, 15, 25, 18, 15, 22, 15]);
       }
       frameId = setTimeout(() => {
         animationFrameRef.current = requestAnimationFrame(animateVisualizer);
-      }, 120);
+      }, 100);
     };
 
     animationFrameRef.current = requestAnimationFrame(animateVisualizer);
@@ -289,63 +253,56 @@ export default function CyberAudioPlayer() {
     };
   }, [isPlaying]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      stopSynthesizer();
-      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
-        try {
-          audioCtxRef.current.close();
-        } catch (e) {
-          // ignore
-        }
-      }
-    };
-  }, []);
-
   return (
     <div className="fixed bottom-6 left-6 z-40 select-none">
-      {/* Expanded Cyber Player Card */}
+      {/* Expanded Cyber Player Deck */}
       {isExpanded ? (
-        <div className="glass-panel w-72 sm:w-80 p-4 rounded-2xl border border-cyan-500/30 shadow-2xl bg-midnight-950/90 backdrop-blur-xl space-y-3.5 animate-fadeIn text-slate-100">
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div className="glass-panel w-80 sm:w-96 p-4 sm:p-5 rounded-2xl border border-cyan-500/30 shadow-2xl bg-midnight-950/95 backdrop-blur-2xl space-y-4 animate-fadeIn text-slate-100">
+          
+          {/* Header Bar */}
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2.5 w-2.5">
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${isPlaying ? 'bg-cyber-cyan opacity-75' : 'bg-slate-600'}`}></span>
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${isPlaying ? 'bg-cyber-cyan' : 'bg-slate-600'}`}></span>
+                <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isPlaying ? 'bg-cyber-cyan' : 'bg-slate-600'}`}></span>
               </span>
-              <span className="text-[11px] font-mono tracking-wider uppercase text-cyber-cyan font-bold">
-                Cyber Ambient Synth
+              <span className="text-xs font-mono tracking-wider uppercase text-cyber-cyan font-bold flex items-center gap-1.5">
+                <Disc3 className={`w-3.5 h-3.5 ${isPlaying ? 'animate-spin' : ''}`} />
+                Bollywood Soundstage
               </span>
             </div>
-            
+
             <button
               onClick={() => setIsExpanded(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors"
               title="Minimize player"
               aria-label="Minimize player"
             >
-              <Minimize2 className="w-3.5 h-3.5" />
+              <Minimize2 className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Track Info & Visualizer */}
-          <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-900/80 border border-slate-800/80">
+          {/* Current Song Display Card */}
+          <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3.5">
+            {/* Spinning Vinyl Album Thumbnail */}
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-600/30 border border-cyber-cyan/30 flex items-center justify-center text-2xl flex-shrink-0 shadow-inner">
+              <span>{currentTrack.cover}</span>
+            </div>
+
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse flex-shrink-0" />
-                <h4 className="text-xs font-bold text-white truncate">
-                  {currentTrack.name}
-                </h4>
-              </div>
+              <h4 className="text-sm font-extrabold text-white truncate flex items-center gap-1.5">
+                {currentTrack.title}
+              </h4>
+              <p className="text-xs text-cyber-cyan truncate font-medium">
+                {currentTrack.artist}
+              </p>
               <p className="text-[10px] font-mono text-slate-400 truncate">
-                {currentTrack.genre} • {currentTrack.mood}
+                {currentTrack.movie} • {currentTrack.category}
               </p>
             </div>
 
-            {/* Neon Visualizer Bars */}
-            <div className="flex items-end gap-1 h-7 flex-shrink-0 px-1.5 py-0.5 bg-slate-950/60 rounded-md border border-slate-800">
+            {/* Neon Visualizer Equalizer */}
+            <div className="flex items-end gap-1 h-8 flex-shrink-0 px-1.5 py-0.5 bg-slate-950/80 rounded-lg border border-slate-800">
               {visualizerHeights.map((h, i) => (
                 <div
                   key={i}
@@ -360,55 +317,83 @@ export default function CyberAudioPlayer() {
             </div>
           </div>
 
+          {/* Progress Seek Bar */}
+          <div className="space-y-1.5">
+            <input
+              type="range"
+              min="0"
+              max={duration || 100}
+              step="1"
+              value={currentTime}
+              onChange={handleSeek}
+              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+              aria-label="Track progress slider"
+            />
+            <div className="flex justify-between text-[10px] font-mono text-slate-400">
+              <span>{formatTime(currentTime)}</span>
+              <span>{duration ? formatTime(duration) : currentTrack.duration}</span>
+            </div>
+          </div>
+
           {/* Playback Controls */}
           <div className="flex items-center justify-between pt-1">
             <button
-              onClick={prevTrack}
-              className="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all active:scale-95"
-              aria-label="Previous track"
-              title="Previous soundscape"
+              onClick={() => setIsRepeat(!isRepeat)}
+              className={`p-2 rounded-xl border transition-all ${
+                isRepeat 
+                  ? 'bg-cyan-950/80 border-cyber-cyan text-cyber-cyan' 
+                  : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white'
+              }`}
+              title={isRepeat ? "Repeat active" : "Repeat off"}
+              aria-label="Toggle repeat"
             >
-              <SkipBack className="w-3.5 h-3.5" />
+              <Repeat className="w-3.5 h-3.5" />
             </button>
 
             <button
-              onClick={togglePlay}
-              className={`px-5 py-2 rounded-xl font-semibold text-xs transition-all flex items-center gap-1.5 shadow-lg active:scale-95 ${
-                isPlaying
-                  ? 'bg-cyan-950 text-cyan-300 border border-cyber-cyan/50 shadow-cyan-950/50'
-                  : 'bg-gradient-to-r from-cyber-cyan to-cyan-400 text-slate-950 hover:shadow-neon-cyan'
-              }`}
+              onClick={prevTrack}
+              className="p-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all active:scale-95"
+              aria-label="Previous song"
+              title="Previous song"
             >
-              {isPlaying ? (
-                <>
-                  <Pause className="w-3.5 h-3.5 fill-current" />
-                  <span>Pause Chill</span>
-                </>
+              <SkipBack className="w-4 h-4" />
+            </button>
+
+            {/* Main Play/Pause Button */}
+            <button
+              onClick={togglePlay}
+              disabled={isLoading}
+              className={`w-12 h-12 rounded-2xl flex items-center justify-center font-bold transition-all shadow-lg active:scale-95 ${
+                isPlaying
+                  ? 'bg-cyan-950 text-cyan-300 border border-cyber-cyan shadow-cyan-950/80'
+                  : 'bg-gradient-to-r from-cyber-cyan via-cyan-400 to-cyber-cyan text-slate-950 hover:shadow-neon-cyan'
+              }`}
+              aria-label={isPlaying ? "Pause" : "Play"}
+            >
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
+              ) : isPlaying ? (
+                <Pause className="w-5 h-5 fill-current" />
               ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Play Music</span>
-                </>
+                <Play className="w-5 h-5 fill-current ml-0.5" />
               )}
             </button>
 
             <button
               onClick={nextTrack}
-              className="p-2 rounded-xl text-slate-400 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all active:scale-95"
-              aria-label="Next track"
-              title="Next soundscape"
+              className="p-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-all active:scale-95"
+              aria-label="Next song"
+              title="Next song"
             >
-              <SkipForward className="w-3.5 h-3.5" />
+              <SkipForward className="w-4 h-4" />
             </button>
-          </div>
 
-          {/* Volume Control */}
-          <div className="flex items-center gap-2 pt-1 border-t border-slate-800/80">
+            {/* Volume Quick Toggle */}
             <button
-              onClick={toggleMute}
-              className="p-1 rounded-lg text-slate-400 hover:text-white transition-colors"
+              onClick={() => setIsMuted(!isMuted)}
+              className="p-2 rounded-xl bg-slate-900/60 border border-slate-800 text-slate-400 hover:text-white transition-all"
               title={isMuted ? "Unmute" : "Mute"}
-              aria-label={isMuted ? "Unmute sound" : "Mute sound"}
+              aria-label={isMuted ? "Unmute" : "Mute"}
             >
               {isMuted || volume === 0 ? (
                 <VolumeX className="w-3.5 h-3.5 text-rose-400" />
@@ -416,6 +401,11 @@ export default function CyberAudioPlayer() {
                 <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
               )}
             </button>
+          </div>
+
+          {/* Volume Slider Bar */}
+          <div className="flex items-center gap-2 pt-1 border-t border-slate-800/80">
+            <span className="text-[10px] font-mono text-slate-400">Vol:</span>
             <input
               type="range"
               min="0"
@@ -423,7 +413,7 @@ export default function CyberAudioPlayer() {
               step="0.05"
               value={isMuted ? 0 : volume}
               onChange={handleVolumeChange}
-              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+              className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
               aria-label="Volume slider"
             />
             <span className="text-[10px] font-mono text-slate-400 w-8 text-right">
@@ -431,25 +421,44 @@ export default function CyberAudioPlayer() {
             </span>
           </div>
 
-          {/* Track Pills */}
-          <div className="flex gap-1.5 pt-1 overflow-x-auto scrollbar-none">
-            {TRACKS.map((t, i) => (
-              <button
-                key={t.id}
-                onClick={() => {
-                  setTrackIndex(i);
-                  if (isPlaying) startSynthesizer(TRACKS[i]);
-                }}
-                className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-mono whitespace-nowrap transition-all border ${
-                  trackIndex === i
-                    ? 'bg-cyan-950/70 border-cyber-cyan/50 text-cyan-300 font-bold'
-                    : 'bg-slate-900/40 border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                {t.id === 'cyber-drift' ? 'Synth Drift' : t.id === 'deep-focus' ? '432Hz Focus' : 'Lo-Fi Rain'}
-              </button>
-            ))}
+          {/* Playlist Track Selection Drawer */}
+          <div className="space-y-1.5 pt-1">
+            <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+              Bollywood Tracklist ({BOLLYWOOD_PLAYLIST.length} Songs):
+            </span>
+            <div className="space-y-1 max-h-36 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-800">
+              {BOLLYWOOD_PLAYLIST.map((song, i) => (
+                <button
+                  key={song.id}
+                  onClick={() => {
+                    setTrackIndex(i);
+                    setIsPlaying(true);
+                  }}
+                  className={`w-full p-2 rounded-xl text-left flex items-center justify-between transition-all border ${
+                    trackIndex === i
+                      ? 'bg-cyan-950/70 border-cyber-cyan/50 text-white shadow-sm'
+                      : 'bg-slate-900/40 border-slate-800/80 text-slate-300 hover:bg-slate-800/60 hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-xs">{song.cover}</span>
+                    <div className="min-w-0">
+                      <p className={`text-xs truncate ${trackIndex === i ? 'font-bold text-cyber-cyan' : 'font-medium'}`}>
+                        {song.title}
+                      </p>
+                      <p className="text-[10px] text-slate-400 truncate">
+                        {song.artist}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-400 ml-2 flex-shrink-0">
+                    {song.duration}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
+
         </div>
       ) : (
         /* Minimized Floating Cyber Pill */
@@ -461,8 +470,8 @@ export default function CyberAudioPlayer() {
                 ? 'bg-cyber-cyan text-slate-950 shadow-neon-cyan animate-pulse'
                 : 'bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700'
             }`}
-            title={isPlaying ? "Pause Ambient Music" : "Play Ambient Coding Music"}
-            aria-label={isPlaying ? "Pause Ambient Music" : "Play Ambient Coding Music"}
+            title={isPlaying ? `Pause ${currentTrack.title}` : `Play ${currentTrack.title}`}
+            aria-label={isPlaying ? "Pause music" : "Play music"}
           >
             {isPlaying ? (
               <Pause className="w-3.5 h-3.5 fill-current" />
@@ -474,21 +483,21 @@ export default function CyberAudioPlayer() {
           <button
             onClick={() => setIsExpanded(true)}
             className="flex items-center gap-2 text-left"
-            title="Expand Music Player"
+            title="Expand Bollywood Music Player"
           >
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5">
-                <Headphones className="w-3 h-3 text-cyan-400" />
-                <span className="text-[11px] font-bold text-white group-hover:text-cyber-cyan transition-colors">
-                  {isPlaying ? currentTrack.name : 'Ambient Beats'}
+            <div className="space-y-0.5 max-w-[150px] sm:max-w-[180px]">
+              <div className="flex items-center gap-1.5 truncate">
+                <Music className="w-3 h-3 text-cyan-400 flex-shrink-0" />
+                <span className="text-[11px] font-bold text-white group-hover:text-cyber-cyan transition-colors truncate">
+                  {currentTrack.title}
                 </span>
               </div>
-              <p className="text-[9px] font-mono text-slate-400 hidden sm:block">
-                {isPlaying ? 'Synthesizer Active' : 'Click to Play Ambient Audio'}
+              <p className="text-[9px] font-mono text-slate-400 truncate">
+                {isPlaying ? currentTrack.artist : 'Click for Bollywood Music'}
               </p>
             </div>
 
-            {/* Mini equalizer */}
+            {/* Mini equalizer bars */}
             <div className="flex items-end gap-0.5 h-4 ml-1">
               {visualizerHeights.slice(0, 4).map((h, i) => (
                 <div
@@ -506,4 +515,3 @@ export default function CyberAudioPlayer() {
     </div>
   );
 }
-
