@@ -9,7 +9,6 @@ import TechEcosystem from './components/TechEcosystem';
 import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Timeline from './components/Timeline';
-import DeveloperTerminal from './components/DeveloperTerminal';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ResumeModal from './components/ResumeModal';
@@ -62,7 +61,6 @@ export default function App() {
         <Skills />
         <Experience />
         <Timeline />
-        <DeveloperTerminal openResumeModal={() => setIsResumeModalOpen(true)} />
         <Contact openResumeModal={() => setIsResumeModalOpen(true)} />
       </main>
 

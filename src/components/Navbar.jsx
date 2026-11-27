@@ -11,7 +11,7 @@ export default function Navbar({ isDark, toggleTheme, openResumeModal }) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 40);
 
-      const sections = ['home', 'about', 'projects', 'tech-ecosystem', 'skills', 'experience', 'timeline', 'terminal', 'contact'];
+      const sections = ['home', 'about', 'projects', 'tech-ecosystem', 'skills', 'experience', 'timeline', 'contact'];
       const scrollPosition = window.scrollY + 200;
 
       for (const section of sections) {
@@ -36,7 +36,7 @@ export default function Navbar({ isDark, toggleTheme, openResumeModal }) {
     { name: 'About', href: '#about' },
     { name: 'Projects', href: '#projects' },
     { name: 'Ecosystem', href: '#tech-ecosystem' },
-    { name: 'Terminal', href: '#terminal' },
+
     { name: 'Timeline', href: '#timeline' },
     { name: 'Contact', href: '#contact' },
   ];
